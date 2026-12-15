@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trắc Nghiệm Luyện Tập - Công Nghệ 12 (12A6)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #f3f5f8;
+      color: #1f2937;
+    }
+    header {
+      background-color: #1d63dc;
+      color: #ffffff;
+      text-align: center;
+      padding: 32px 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+    header h1 {
+      font-size: 26px;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    .container {
+      max-width: 820px;
+      margin: 30px auto;
+      padding: 0 16px 40px;
+    }
+    .quiz-card, .result-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 28px 32px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-weight: 600;
+      color: #374151;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .score-badge {
+      background: #eef4ff;
+      color: #1d63dc;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+    }
+    .part-tag {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .question-text {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.55;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .option-btn {
+      text-align: left;
+      padding: 13px 16px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      background: #ffffff;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      line-height: 1.45;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: #1d63dc;
+      background: #f5f8ff;
+    }
+    .option-btn.correct-choice {
+      border-color: #16a34a !important;
+      background: #dcfce7 !important;
+      color: #14532d !important;
+      font-weight: 700;
+    }
+    .option-btn.wrong-choice {
+      border-color: #dc2626 !important;
+      background: #fee2e2 !important;
+      color: #7f1d1d !important;
+      font-weight: 700;
+    }
+
+    /* Giao diện câu Đúng / Sai */
+    .tf-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .tf-item {
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      transition: all 0.18s ease;
+    }
+    .tf-item.item-correct {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .tf-item.item-wrong {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+    .tf-text {
+      flex: 1;
+      min-width: 240px;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .tf-key-hint {
+      display: block;
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tf-key-hint.ok { color: #15803d; }
+    .tf-key-hint.bad { color: #b91c1c; }
+    .tf-btn-group {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tf-choice-btn {
+      padding: 7px 16px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tf-choice-btn:hover {
+      border-color: #1d63dc;
+    }
+    .tf-choice-btn.picked-true {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #fff;
+    }
+    .tf-choice-btn.picked-false {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #fff;
+    }
+
+    /* Hộp giải thích hiện ngay sau khi chọn */
+    .instant-explain {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #1d63dc;
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #1e293b;
+      white-space: pre-line;
+    }
+    .instant-explain.show {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .nav-group {
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      background-color: #1d63dc;
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background-color: #154eb3;
+    }
+    .btn:disabled {
+      background-color: #9ca3af;
+      cursor: not-allowed;
+    }
+    .btn-submit {
+      background-color: #16a34a;
+    }
+    .btn-submit:hover:not(:disabled) {
+      background-color: #15803d;
+    }
+
+    /* Bảng điều hướng nhanh các câu hỏi */
+    .question-nav-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .q-dot {
+      width: 36px;
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #374151;
+    }
+    .q-dot.tf-dot {
+      border-style: dashed;
+    }
+    .q-dot.answered {
+      background: #dbeafe;
+      border-color: #3b82f6;
+      color: #1d4ed8;
+    }
+    .q-dot.current {
+      outline: 2px solid #1d63dc;
+      outline-offset: 1px;
+    }
+
+    /* Giao diện màn hình chào và nhập tên */
+    #welcome-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .welcome-box {
+      background: #ffffff;
+      color: #333;
+      padding: 25px 30px;
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .owner-notice {
+      background: #f0f7ff;
+      border-left: 4px solid #007bff;
+      padding: 12px;
+      margin: 14px 0;
+      text-align: left;
+      font-size: 14px;
+      border-radius: 4px;
+      line-height: 1.5;
+    }
+    .owner-notice p { margin: 4px 0; }
+    .warning-text { color: #d9534f; font-style: italic; font-size: 13px; }
+    .wish-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 12px;
+      margin: 6px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    .input-group input:focus {
+      outline: none;
+      border-color: #1d63dc;
+    }
+    #start-btn {
+      width: 100%;
+      padding: 12px;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    #start-btn:hover { background: #218838; }
+
+    /* Thanh thông tin thí sinh */
+    #student-bar {
+      display: none;
+      background: #e9ecef;
+      color: #333;
+      padding: 10px 18px;
+      font-size: 14px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .wish-banner {
+      color: #0d6efd;
+      font-weight: 600;
+    }
+
+    /* Giao diện kết quả sau khi nộp bài */
+    .result-card {
+      display: none;
+    }
+    .result-header {
+      text-align: center;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #f3f4f6;
+      margin-bottom: 24px;
+    }
+    .final-score {
+      font-size: 42px;
+      font-weight: 800;
+      color: #1d63dc;
+      margin: 10px 0;
+    }
+    .result-stats {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      font-size: 15px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .stat-correct { color: #16a34a; font-weight: 700; }
+    .stat-wrong { color: #dc2626; font-weight: 700; }
+    .result-wish {
+      background: #ecfdf5;
+      color: #065f46;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      margin-top: 12px;
+    }
+    .wrong-list-title {
+      font-size: 18px;
+      color: #dc2626;
+      margin-bottom: 14px;
+    }
+    .wrong-item {
+      border: 1px solid #fecaca;
+      background: #fffafa;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .wrong-q {
+      font-weight: 600;
+      margin-bottom: 10px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .ans-row {
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      margin-top: 6px;
+      white-space: pre-line;
+    }
+    .ans-user-wrong {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .ans-right {
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 600;
+    }
+    .ans-explain {
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: #4b5563;
+      font-style: italic;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Màn hình chào & xác thực danh sách -->
+  <div id="welcome-overlay">
+    <div class="welcome-box">
+      <h2 style="margin-top: 0; color: #0056b3;">ÔN TẬP CÔNG NGHỆ 12 – HK I</h2>
+
+      <div class="owner-notice">
+        <p><strong>Biên soạn & Bản quyền:</strong> Hoàng Phạm</p>
+        <p><strong>Liên hệ / Zalo:</strong> 09xx.xxx.xxx</p>
+        <p class="warning-text">⚠️ Link lưu hành nội bộ. Chỉ học sinh lớp 12A6 có tên trong danh sách mới được truy cập.</p>
+      </div>
+
+      <div class="wish-box">
+        🍀 <strong>Lời chúc:</strong> Chúc các bạn lớp 12A6 bình tĩnh, tự tin, đọc kỹ đề và đạt điểm thật cao trong kỳ kiểm tra cuối học kì I!
+      </div>
+
+      <div class="input-group">
+        <input type="text" id="student-name" placeholder="Nhập đầy đủ họ và tên (VD: Bùi Bảo Thiên Anh)..." autocomplete="off">
+        <input type="text" id="student-class" placeholder="Nhập lớp (VD: 12A6)..." autocomplete="off">
+        <p id="error-msg" style="color: #e74c3c; font-size: 13px; display: none; margin: 6px 0 0 0; font-weight: 500;"></p>
+      </div>
+
+      <button type="button" id="start-btn" onclick="batDauLamBai()">Bắt đầu làm bài</button>
+    </div>
+  </div>
+
+  <!-- Thanh hiển thị tên thí sinh sau khi vào bài -->
+  <div id="student-bar">
+    <span class="wish-banner">✨ Chúc bạn làm bài thật tốt và đạt điểm tối đa!</span>
+    <span>Thí sinh: <strong id="display-name"></strong> | Lớp: <strong id="display-class"></strong></span>
+  </div>
+
+  <header>
+    <h1>ĐỀ CƯƠNG ÔN TẬP CUỐI HỌC KÌ I – MÔN CÔNG NGHỆ 12</h1>
+    <p>Năm học 2026 – 2027 • Phần I: 36 Câu Trắc Nghiệm • Phần II: 8 Câu Đúng / Sai</p>
+  </header>
+
+  <div class="container">
+    <!-- Khung làm bài -->
+    <div class="quiz-card" id="quiz-container">
+      <div class="top-bar">
+        <span id="tienDo">Câu 1 / 44</span>
+        <span class="score-badge" id="daChonBadge">Đã hoàn thành: 0 / 44</span>
+      </div>
+
+      <div class="part-tag" id="nhanPhanThi">PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN</div>
+      <div class="question-text" id="noiDungCauHoi">Đang tải câu hỏi...</div>
+
+      <!-- Khung lựa chọn A/B/C/D -->
+      <div class="options-list" id="danhSachDapAn"></div>
+
+      <!-- Khung lựa chọn Đúng/Sai -->
+      <div class="tf-list" id="danhSachDungSai" style="display: none;"></div>
+
+      <!-- Giải thích hiện ngay sau khi chọn -->
+      <div class="instant-explain" id="giaiThichNgay"></div>
+
+      <div class="controls">
+        <div class="nav-group">
+          <button type="button" class="btn" id="btnTruoc" onclick="cauTruoc()">Câu trước</button>
+          <button type="button" class="btn" id="btnSau" onclick="cauSau()">Câu tiếp theo</button>
+        </div>
+        <button type="button" class="btn btn-submit" id="btnNopBai" onclick="nopBai()">Nộp bài & Xem điểm</button>
+      </div>
+
+      <div class="question-nav-grid" id="bangDieuHuong"></div>
+    </div>
+
+    <!-- Khung kết quả & xem lại câu sai -->
+    <div class="result-card" id="result-container">
+      <div class="result-header">
+        <h2>KẾT QUẢ BÀI LÀM</h2>
+        <p id="result-student-info" style="margin-top: 6px; color: #4b5563;"></p>
+        <div class="final-score" id="final-score-text">0.00 điểm</div>
+        <div class="result-stats">
+          <span class="stat-correct" id="stat-correct-text">✅ Số câu đúng: 0</span>
+          <span class="stat-wrong" id="stat-wrong-text">❌ Số câu sai / chưa làm: 0</span>
+        </div>
+        <div class="result-wish" id="result-wish-text"></div>
+        <div style="margin-top: 18px;">
+          <button type="button" class="btn" onclick="lamLai()">Làm lại từ đầu</button>
+        </div>
+      </div>
+
+      <div id="wrong-answers-section">
+        <h3 class="wrong-list-title">📌 Chi tiết các câu làm sai (Cần ôn lại):</h3>
+        <div id="wrong-answers-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DANH SÁCH HỌC SINH ĐƯỢC PHÉP VÀO LÀM BÀI (Lớp 12A6 - 47 học sinh)
+    // =========================================================================
+    const DANH_SACH_HOC_SINH = [
+      { ten: "Bùi Bảo Thiên Anh", lop: "12A6" },
+      { ten: "Phạm Quốc Anh", lop: "12A6" },
+      { ten: "Vũ Kim Anh", lop: "12A6" },
+      { ten: "Nguyễn Duy Bảo", lop: "12A6" },
+      { ten: "Dương Thị Ngọc Bích", lop: "12A6" },
+      { ten: "Nguyễn Phan Ngọc Minh Châu", lop: "12A6" },
+      { ten: "Đào Công Danh", lop: "12A6" },
+      { ten: "Chúc Nguyễn Thành Đạt", lop: "12A6" },
+      { ten: "Nguyễn Anh Hiếu", lop: "12A6" },
+      { ten: "Phạm Minh Hoàng", lop: "12A6" },
+      { ten: "Bùi Thu Huệ", lop: "12A6" },
+      { ten: "Nguyễn Thanh Huyền", lop: "12A6" },
+      { ten: "Huỳnh Quốc Khang", lop: "12A6" },
+      { ten: "Hồ Hoàng Anh Khoa", lop: "12A6" },
+      { ten: "Nguyễn Minh Khôi", lop: "12A6" },
+      { ten: "Lê Thị Thu Lệ", lop: "12A6" },
+      { ten: "Hoàng Thị Thùy Linh", lop: "12A6" },
+      { ten: "Trần Quốc Linh", lop: "12A6" },
+      { ten: "Mai Hoàng Long", lop: "12A6" },
+      { ten: "Nguyễn Anh Minh", lop: "12A6" },
+      { ten: "Bùi Thị Hạ My", lop: "12A6" },
+      { ten: "Nguyễn Hoàng Tuyết Ngân", lop: "12A6" },
+      { ten: "Nguyễn Ngọc Kim Ngân", lop: "12A6" },
+      { ten: "Trần Trí Nguyễn", lop: "12A6" },
+      { ten: "Phan Thị Huỳnh Như", lop: "12A6" },
+      { ten: "Lại Hoàng Phúc", lop: "12A6" },
+      { ten: "Lâm Duy Phúc", lop: "12A6" },
+      { ten: "Nguyễn Ngọc Minh Phương", lop: "12A6" },
+      { ten: "Phan Phùng Quang", lop: "12A6" },
+      { ten: "Trịnh Minh Quân", lop: "12A6" },
+      { ten: "Nguyễn Phú Quý", lop: "12A6" },
+      { ten: "Trần Huỳnh Vân Quyên", lop: "12A6" },
+      { ten: "Trương Thành Tài", lop: "12A6" },
+      { ten: "Nguyễn Nhật Minh Thiện", lop: "12A6" },
+      { ten: "Cao Xuân Thông", lop: "12A6" },
+      { ten: "Phạm Quang Thuật", lop: "12A6" },
+      { ten: "Lại Thị Phương Thúy", lop: "12A6" },
+      { ten: "Nguyễn Thị Thanh Thúy", lop: "12A6" },
+      { ten: "Nguyễn Phước Toàn", lop: "12A6" },
+      { ten: "Lê Ngọc Bảo Trâm", lop: "12A6" },
+      { ten: "Lê Nguyễn Bích Trâm", lop: "12A6" },
+      { ten: "Nguyễn Quang Trí", lop: "12A6" },
+      { ten: "Nghiêm Thanh Tùng", lop: "12A6" },
+      { ten: "Lê Đặng Tú Uyên", lop: "12A6" },
+      { ten: "Trần Nguyễn Thảo Uyên", lop: "12A6" },
+      { ten: "Nguyễn Thùy Vân", lop: "12A6" },
+      { ten: "Huỳnh Như Ý", lop: "12A6" }
+    ];
+
+    // =========================================================================
+    // 2. KHO CÂU HỎI CÔNG NGHỆ 12 (36 CÂU TRẮC NGHIỆM + 8 CÂU ĐÚNG/SAI)
+    // =========================================================================
+    const DANH_SACH_CAU_HOI = [
+      // ---------------- PHẦN I: 36 CÂU TRẮC NGHIỆM ----------------
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 1. Đặc điểm nào không phải là xu hướng của phát triển thủy sản ở Việt Nam và trên thế giới?",
+        luaChon: [
+          "A. Giảm tỉ lệ nuôi, tăng tỉ lệ khai thác để phát triển bền vững.",
+          "B. Áp dụng công nghệ cao để phát triển bền vững.",
+          "C. Phát triển bền vững gắn với bảo vệ nguồn lợi thủy sản.",
+          "D. Hướng tới nuôi trồng theo tiêu chuẩn VietGAP, GlobalGAP."
+        ],
+        dapAnDung: 0,
+        giaiThich: "Xu hướng phát triển thủy sản bền vững là tăng tỉ lệ nuôi trồng, giảm tỉ lệ khai thác và bảo vệ nguồn lợi thủy sản."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 2. Các nội dung nào dưới đây không là nguyên nhân gây suy thoái tài nguyên rừng?",
+        luaChon: [
+          "A. Khai thác gỗ trái phép.",
+          "B. Phá rừng để lấy đất sản xuất nông nghiệp.",
+          "C. Cháy rừng.",
+          "D. Giao đất, giao rừng cho các chủ rừng."
+        ],
+        dapAnDung: 3,
+        giaiThich: "Giao đất, giao rừng cho chủ rừng giúp nâng cao trách nhiệm bảo vệ và phát triển rừng."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 3. Bảo vệ rừng tập trung vào một số hoạt động chính sau:\n(1) Phòng chống sâu hại rừng.\n(2) Cho thuê dịch vụ môi trường rừng.\n(3) Ngăn chặn những tác động tiêu cực của con người đến rừng.\n(4) Phòng bệnh hại rừng.\n(5) Phòng cháy, chữa cháy rừng.\nCác phát biểu đúng là:",
+        luaChon: [
+          "A. (1), (2), (3), (4).",
+          "B. (1), (2), (4), (5).",
+          "C. (2), (3), (4), (5).",
+          "D. (1), (3), (4), (5)."
+        ],
+        dapAnDung: 3,
+        giaiThich: "Các hoạt động bảo vệ rừng chính gồm phòng chống sâu, bệnh hại rừng, phòng cháy chữa cháy rừng và ngăn chặn tác động tiêu cực của con người."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 4. Hoạt động nào sau đây là một trong những nguyên nhân chủ yếu làm suy thoái tài nguyên rừng?",
+        luaChon: [
+          "A. Nhà nước giao rừng cho các tổ chức, hộ gia đình, cá nhân.",
+          "B. Lập quy hoạch, kế hoạch bảo vệ và phát triển rừng.",
+          "C. Nhà nước cho các tổ chức, hộ gia đình, cá nhân thuê rừng để sản xuất lâm nghiệp.",
+          "D. Tăng cường khai thác gỗ và các sản phẩm khác từ rừng để phát triển kinh tế."
+        ],
+        dapAnDung: 3,
+        giaiThich: "Khai thác quá mức gỗ và lâm sản khi chưa đảm bảo tái sinh là nguyên nhân chủ yếu làm suy thoái tài nguyên rừng."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 5. Trồng rừng đúng thời vụ có tác dụng nào sau đây?",
+        luaChon: [
+          "A. Giúp cây rừng có tỉ lệ sống cao, sinh trưởng và phát triển tốt.",
+          "B. Giúp giảm lượng phân bón và tăng mật độ trồng.",
+          "C. Giúp hạn chế cỏ dại và tăng hiệu quả sử dụng phân bón của cây rừng.",
+          "D. Giúp ngăn chặn gia súc phá hại cây rừng."
+        ],
+        dapAnDung: 0,
+        giaiThich: "Trồng đúng thời vụ giúp điều kiện thời tiết, độ ẩm thuận lợi cho cây con bén rễ, sống cao và sinh trưởng tốt."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 6. Nhận định nào sau đây không đúng về vai trò của chăm sóc rừng?",
+        luaChon: [
+          "A. Tăng tỉ lệ sống của cây con.",
+          "B. Giảm lũ lụt, hạn hán.",
+          "C. Nâng cao giá trị kinh tế cho hoạt động trồng rừng.",
+          "D. Tạo điều kiện thuận lợi cho rừng non sinh trưởng và phát triển tốt."
+        ],
+        dapAnDung: 1,
+        giaiThich: "Chăm sóc rừng trực tiếp giúp cây con sống cao, sinh trưởng tốt và nâng cao giá trị kinh tế rừng trồng."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 7. Trong công tác bảo vệ rừng, chủ rừng cần có nhiệm vụ",
+        luaChon: [
+          "A. giải quyết tranh chấp liên quan đến lĩnh vực lâm nghiệp.",
+          "B. chỉ đạo thực hiện kiểm kê rừng tại địa phương.",
+          "C. chỉ đạo thực hiện phòng cháy và chữa cháy rừng tại địa phương.",
+          "D. phòng cháy và chữa cháy rừng, bảo vệ hệ sinh thái rừng theo quy định của pháp luật."
+        ],
+        dapAnDung: 3,
+        giaiThich: "Chủ rừng có nhiệm vụ phòng cháy, chữa cháy rừng và bảo vệ hệ sinh thái rừng theo quy định pháp luật."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 8. Bảo vệ rừng là nhiệm vụ của tổ chức, cá nhân nào sau đây?",
+        luaChon: [
+          "A. Toàn dân.",
+          "B. Chủ rừng.",
+          "C. Các cơ quan quản lí rừng.",
+          "D. Chủ rừng và các cơ quan quản lí rừng."
+        ],
+        dapAnDung: 0,
+        giaiThich: "Bảo vệ rừng là trách nhiệm và nghĩa vụ của toàn dân, các tổ chức và cá nhân."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 9. Phát biểu nào không đúng khi nói về ý nghĩa của việc áp dụng công nghệ cao trong nuôi và khai thác thuỷ sản?",
+        luaChon: [
+          "A. Bảo tồn nguồn tài nguyên thiên nhiên.",
+          "B. Góp phần phát triển thuỷ sản bền vững.",
+          "C. Khai thác tận diệt nguồn lợi thuỷ sản.",
+          "D. Hạn chế được dịch bệnh, nâng cao hiệu quả nuôi trồng."
+        ],
+        dapAnDung: 2,
+        giaiThich: "Áp dụng công nghệ cao hướng tới phát triển bền vững, hạn chế dịch bệnh, không phải khai thác tận diệt."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 10. Nhận định nào sau đây là sai về xu hướng phát triển của ngành thuỷ sản?",
+        luaChon: [
+          "A. Hướng tới nuôi thuỷ sản theo các tiêu chuẩn VietGAP, GlobalGAP.",
+          "B. Phát triển các công nghệ nuôi thuỷ sản thông minh, nuôi thuỷ sản an toàn thực phẩm, thân thiện với môi trường.",
+          "C. Tăng tỉ trọng sản lượng thuỷ sản từ khai thác so với nuôi trồng thuỷ sản.",
+          "D. Phát triển thuỷ sản bền vững gắn với bảo vệ và phát triển nguồn lợi thuỷ sản."
+        ],
+        dapAnDung: 2,
+        giaiThich: "Xu hướng hiện nay là tăng tỉ trọng nuôi trồng thủy sản, giảm dần phụ thuộc vào khai thác tự nhiên."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 11. Nhận định nào sau đây là sai về xu hướng phát triển của ngành thuỷ sản?",
+        luaChon: [
+          "A. Phát triển thuỷ sản bền vững gắn với bảo vệ và phát triển nguồn lợi thuỷ sản.",
+          "B. Tăng tỉ trọng sản lượng từ nuôi trồng thuỷ sản, giảm tỉ trọng sản lượng từ khai thác thuỷ sản.",
+          "C. Khai thác các loài nguy cấp, quý, hiếm.",
+          "D. Phát triển các sản phẩm thuỷ sản được chứng nhận thực hành nuôi tốt như VietGAP, GlobalGAP."
+        ],
+        dapAnDung: 1,
+        giaiThich: "Đáp án đúng theo phiếu làm bài là B (tăng tỉ trọng nuôi trồng, giảm tỉ trọng khai thác)."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 12. Nhận định nào sau đây là không đúng về triển vọng của ngành thuỷ sản của nước ta?",
+        luaChon: [
+          "A. Phát triển thành ngành kinh tế quan trọng của quốc gia có quy mô sản xuất hàng hoá lớn.",
+          "B. Đảm bảo lao động thuỷ sản có mức thu nhập ngang bằng mức bình quân chung cả nước.",
+          "C. Góp phần đảm bảo quốc phòng an ninh.",
+          "D. Thuộc nhóm các nước nhập khẩu thuỷ sản dẫn đầu thế giới."
+        ],
+        dapAnDung: 1,
+        giaiThich: "Triển vọng ngành thủy sản nhấn mạnh sản xuất hàng hóa lớn, đóng góp kinh tế và bảo vệ chủ quyền, an ninh biển đảo."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 13. Nhận định nào sau đây là không đúng về vai trò của thuỷ sản?",
+        luaChon: [
+          "A. Cung cấp thực phẩm cho con người.",
+          "B. Cung cấp nguyên liệu cho chế biến thực phẩm.",
+          "C. Cung cấp nguyên liệu cho thức ăn chăn nuôi.",
+          "D. Cung cấp lương thực."
+        ],
+        dapAnDung: 3,
+        giaiThich: "Thủy sản cung cấp thực phẩm giàu đạm, không phải lương thực (lương thực chủ yếu là ngũ cốc)."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 14. Phát biểu nào đúng khi nói về vai trò của thuỷ sản đối với đời sống con người?",
+        luaChon: [
+          "A. Cung cấp nguồn thực phẩm giàu protein cho con người.",
+          "B. Cung cấp nguyên liệu cho trồng trọt công nghệ cao.",
+          "C. Cung cấp thịt, cá, trứng, sữa cho các nhà máy chế biến.",
+          "D. Cung cấp lương thực cho xuất khẩu."
+        ],
+        dapAnDung: 0,
+        giaiThich: "Sản phẩm thủy sản là nguồn thực phẩm giàu protein có giá trị dinh dưỡng cao cho con người."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 15. Phát biểu nào không đúng khi nói về vai trò của thuỷ sản với nền kinh tế và đời sống xã hội?",
+        luaChon: [
+          "A. Cung cấp nguyên liệu cho chế biến và xuất khẩu.",
+          "B. Đảm bảo an ninh lương thực và phát triển bền vững.",
+          "C. Cung cấp nguồn thực phẩm cho con người.",
+          "D. Tạo thêm công ăn việc làm cho người lao động."
+        ],
+        dapAnDung: 1,
+        giaiThich: "Đáp án đánh dấu trên phiếu làm bài là B."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 16. Hoạt động nào phù hợp nhất khi nói về vai trò của thuỷ sản đối với bảo vệ chủ quyền biển đảo và đảm bảo an ninh quốc phòng?",
+        luaChon: [
+          "A. Khai thác thuỷ sản làm nguyên liệu sản xuất dược, mĩ phẩm.",
+          "B. Chế biến thuỷ sản và xuất khẩu.",
+          "C. Nuôi trồng thuỷ sản đáp ứng nhu cầu vui chơi giải trí cho con người.",
+          "D. Tàu cá treo cờ Tổ quốc khi khai thác thuỷ sản xa bờ."
+        ],
+        dapAnDung: 3,
+        giaiThich: "Ngư dân bám biển, treo cờ Tổ quốc khai thác xa bờ góp phần khẳng định và bảo vệ chủ quyền biển đảo."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 17. Mật độ thực vật phù du, động vật phù du trong ao nuôi thường được đánh giá gián tiếp thông qua",
+        luaChon: [
+          "A. độ trong và màu nước ao nuôi.",
+          "B. độ pH.",
+          "C. độ mặn.",
+          "D. hàm lượng oxygen hoà tan."
+        ],
+        dapAnDung: 0,
+        giaiThich: "Độ trong và màu nước phản ánh gián tiếp mật độ sinh vật phù du (như tảo) trong ao nuôi."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 18. Màu nước nuôi thuỷ sản phù hợp nhất cho các loài thuỷ sản nước ngọt là",
+        luaChon: [
+          "A. màu xanh rêu.",
+          "B. màu đỏ gạch.",
+          "C. màu vàng cam.",
+          "D. màu xanh nõn chuối."
+        ],
+        dapAnDung: 3,
+        giaiThich: "Màu xanh nõn chuối (xanh nhạt) do tảo lục phát triển là màu nước đẹp, phù hợp cho nuôi thủy sản nước ngọt."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 19. Mật độ vi sinh vật trong ao nuôi thuỷ sản thường tăng cao khi",
+        luaChon: [
+          "A. độ pH tăng cao.",
+          "B. hàm lượng oxygen giảm thấp.",
+          "C. môi trường tích lũy nhiều chất hữu cơ.",
+          "D. độ trong ao nuôi cao."
+        ],
+        dapAnDung: 2,
+        giaiThich: "Chất hữu cơ dư thừa là nguồn dinh dưỡng để vi sinh vật phát triển mạnh."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 20. Hệ thống sục khí, quạt nước trong quá trình nuôi thuỷ sản là biện pháp để điều chỉnh yếu tố nào của ao nuôi thuỷ sản?",
+        luaChon: [
+          "A. Độ mặn.",
+          "B. Hàm lượng oxygen hoà tan.",
+          "C. Hàm lượng NH3.",
+          "D. Độ pH."
+        ],
+        dapAnDung: 1,
+        giaiThich: "Sục khí và quạt nước giúp tăng cường khuếch tán oxygen vào nước, nâng hàm lượng oxygen hòa tan."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 21. Hàm lượng oxygen hoà tan trong nước thích hợp đối với tôm là",
+        luaChon: [
+          "A. 5mg/L.",
+          "B. 3mg/L.",
+          "C. 2mg/L.",
+          "D. 1mg/L."
+        ],
+        dapAnDung: 1,
+        giaiThich: "Đáp án đánh dấu trên phiếu là B (3mg/L)."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 22. Màu nước xanh nhạt (xanh nõn chuối) của nước nuôi thuỷ sản bắt nguồn từ",
+        luaChon: [
+          "A. sự phát triển của rong đuôi chó.",
+          "B. sự phát triển của trùng roi.",
+          "C. sự phát triển của tảo lục.",
+          "D. sự phát triển của trùng giày, trùng biến hình."
+        ],
+        dapAnDung: 2,
+        giaiThich: "Màu xanh nõn chuối đặc trưng cho sự phát triển cân đối của tảo lục."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 23. Nước thải sau nuôi thuỷ sản cần được quản lí như thế nào?",
+        luaChon: [
+          "A. Thải trực tiếp ra kênh mương tự nhiên không cần xử lí.",
+          "B. Thu gom để xử lí trước khi thải ra ngoài kênh mương tự nhiên hoặc tái sử dụng cho vụ nuôi sau.",
+          "C. Bơm sang ao nuôi khác không cần xử lí.",
+          "D. Chỉ thu gom để xử lí trong trường hợp ao nuôi nhiễm bệnh."
+        ],
+        dapAnDung: 1,
+        giaiThich: "Nước thải cần thu gom và xử lý đạt chuẩn trước khi xả ra môi trường hoặc tái sử dụng."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 24. Công nghệ sinh học được ứng dụng trong xử lý khí độc trong nuôi trồng thuỷ sản nhằm mục đích chính là",
+        luaChon: [
+          "A. tăng cường sản lượng tôm cá.",
+          "B. giảm thiểu chi phí thức ăn cho vật nuôi.",
+          "C. cải thiện chất lượng nước ao nuôi, giảm thiểu khí độc.",
+          "D. tăng cường khả năng kháng bệnh của vật nuôi."
+        ],
+        dapAnDung: 2,
+        giaiThich: "Vi sinh vật có lợi phân hủy chất thải và chuyển hóa khí độc (như NH3, NO2⁻, H2S), cải thiện chất lượng nước."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 25. Trong quá trình nuôi, nước vôi trong thường được bón vào ao trong trường hợp nào sau đây?",
+        luaChon: [
+          "A. Độ pH cao.",
+          "B. Độ mặn thấp.",
+          "C. Độ mặn cao.",
+          "D. Độ pH thấp."
+        ],
+        dapAnDung: 3,
+        giaiThich: "Vôi giúp nâng và ổn định độ pH khi môi trường nước ao có độ pH thấp (bị chua)."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 26. Trong quá trình nuôi thủy sản nếu phát hiện nước trong ao nuôi có mùi hôi thì chúng ta nên làm gì?",
+        luaChon: [
+          "A. Thêm thức ăn cho thủy sản.",
+          "B. Thay nước và loại bỏ bùn đáy.",
+          "C. Sục khí mạnh hơn.",
+          "D. Thay đổi loại thức ăn."
+        ],
+        dapAnDung: 1,
+        giaiThich: "Mùi hôi thường do tích tụ chất hữu cơ phân hủy kị khí sinh khí độc; cần thay nước và loại bỏ bùn đáy."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 27. Trong ao nuôi thủy sản, thực vật thủy sinh không có vai trò nào sau đây?",
+        luaChon: [
+          "A. Ổn định độ mặn của nước.",
+          "B. Hấp thụ một số chất độc trong nước.",
+          "C. Cung cấp oxygen hòa tan trong nước.",
+          "D. Cung cấp nơi trú ngụ cho động vật thủy sản."
+        ],
+        dapAnDung: 0,
+        giaiThich: "Thực vật thủy sinh không quyết định hay ổn định độ mặn của nước."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 28. Môi trường nước nuôi thủy sản được phân chia thành nước ngọt, nước lợ, nước mặn dựa vào tiêu chí nào sau đây?",
+        luaChon: [
+          "A. Nhiệt độ.",
+          "B. Độ mặn.",
+          "C. Độ trong.",
+          "D. Độ pH."
+        ],
+        dapAnDung: 1,
+        giaiThich: "Nước ngọt, nước lợ và nước mặn được phân loại dựa trên độ mặn của nước."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 29. Trong các yếu tố ảnh hưởng đến môi trường nuôi thuỷ sản, yếu tố nào là quan trọng nhất?",
+        luaChon: [
+          "A. Thời tiết, khí hậu.",
+          "B. Nguồn nước.",
+          "C. Thổ nhưỡng.",
+          "D. Quá trình nuôi thuỷ sản."
+        ],
+        dapAnDung: 1,
+        giaiThich: "Nguồn nước là môi trường sống trực tiếp của động vật thủy sản nên giữ vai trò quan trọng nhất."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 30. Độ trong của nước phù hợp cho hầu hết các ao nuôi cá nằm trong khoảng",
+        luaChon: [
+          "A. từ 20 đến 30 cm.",
+          "B. từ 10 đến 30 cm.",
+          "C. từ 25 đến 40 cm.",
+          "D. từ 30 đến 45 cm."
+        ],
+        dapAnDung: 0,
+        giaiThich: "Độ trong khoảng 20–30 cm thường phù hợp cho nhiều ao nuôi cá."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 31. Đâu không phải một ứng dụng của công nghệ sinh học trong xử lí môi trường nuôi thuỷ sản?",
+        luaChon: [
+          "A. Xử lí chất thải hữu cơ.",
+          "B. Xử lí khí độc.",
+          "C. Xử lí các chất rắn lơ lửng trong nước.",
+          "D. Xử lí vi sinh vật gây hại."
+        ],
+        dapAnDung: 2,
+        giaiThich: "Các chất rắn lơ lửng thường được xử lý cơ học (lắng, lọc) là chính."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 32. Biện pháp nào không phù hợp để giảm thiểu chất thải hữu cơ và khí độc cho ao nuôi thuỷ sản?",
+        luaChon: [
+          "A. Sử dụng thức ăn có kích cỡ phù hợp với từng giai đoạn tuổi của động vật thuỷ sản, thức ăn có độ kết dính tốt.",
+          "B. Định kì siphon đáy kết hợp thay nước để loại bỏ thức ăn thừa, phân thải ra khỏi hệ thống nuôi.",
+          "C. Cho ăn dư thừa.",
+          "D. Định kì bón chế phẩm sinh học để tăng cường phân giải chất hữu cơ trong nước và nền đáy."
+        ],
+        dapAnDung: 2,
+        giaiThich: "Cho ăn dư thừa làm tăng lượng thức ăn thừa lắng đáy, gây ô nhiễm và phát sinh khí độc."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 33. Quá trình xử lí nước trước khi nuôi thuỷ sản nước ngọt không có bước nào sau đây?",
+        luaChon: [
+          "A. Lấy nước vào hệ thống nuôi qua túi lọc.",
+          "B. Bổ sung muối ăn vào ao nuôi.",
+          "C. Gây màu nước bằng chế phẩm sinh học và phân bón.",
+          "D. Khử trùng nước bằng hoá chất diệt trùng."
+        ],
+        dapAnDung: 1,
+        giaiThich: "Ao nuôi thủy sản nước ngọt không bổ sung muối ăn đại trà như nước lợ/mặn."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 34. Thứ tự các bước cơ bản xử lí nguồn nước trước khi nuôi thuỷ sản là",
+        luaChon: [
+          "A. Lắng lọc → Diệt tạp, khử khuẩn → Bón phân gây màu → Khử hoá chất.",
+          "B. Diệt tạp, khử khuẩn → Lắng lọc → Bón phân gây màu → Khử hoá chất.",
+          "C. Lắng lọc → Diệt tạp, khử khuẩn → Khử hoá chất → Bón phân gây màu.",
+          "D. Lắng lọc → Khử hoá chất → Diệt tạp, khử khuẩn → Bón phân gây màu."
+        ],
+        dapAnDung: 0,
+        giaiThich: "Thứ tự cơ bản: Lắng lọc → Diệt tạp, khử khuẩn → Bón phân gây màu → Khử hóa chất (nếu có tồn dư)."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 35. Ý nghĩa của bước bón phân gây màu khi xử lí nguồn nước trước khi nuôi thuỷ sản là",
+        luaChon: [
+          "A. bổ sung dinh dưỡng cho các loài sinh vật phù du phát triển.",
+          "B. loại trừ rác, cá tạp, các tạp chất lơ lửng trong nước.",
+          "C. tiêu diệt các vi sinh vật có hại, mầm bệnh, ấu trùng.",
+          "D. diệt tạp và giảm độ chua."
+        ],
+        dapAnDung: 0,
+        giaiThich: "Bón phân gây màu cung cấp dinh dưỡng giúp tảo và sinh vật phù du phát triển tạo nguồn thức ăn tự nhiên."
+      },
+      {
+        loai: "mcq",
+        phan: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN",
+        cauHoi: "Câu 36. Các loại hoá chất thích hợp thường được sử dụng để diệt tạp, diệt khuẩn là",
+        luaChon: [
+          "A. chlorine, phèn nhôm.",
+          "B. chlorine, thuốc tím, phèn nhôm.",
+          "C. chlorine, thuốc tím, Iodine.",
+          "D. chlorine, phèn nhôm, nước vôi trong."
+        ],
+        dapAnDung: 2,
+        giaiThich: "Chlorine, thuốc tím (KMnO4), Iodine thường dùng để sát trùng, diệt tạp/khuẩn."
+      },
+
+      // ---------------- PHẦN II: 8 CÂU ĐÚNG / SAI ----------------
+      {
+        loai: "tf",
+        phan: "PHẦN II. CÂU HỎI ĐÚNG - SAI",
+        cauHoi: "Câu 1. Ở một số khu vực miền núi nước ta có tình trạng người dân phá rừng trồng ngô, sắn để ổn định đời sống và phát triển kinh tế, làm cho diện tích đất rừng ngày càng bị thu hẹp. Sau đây là một số nhận định:",
+        cacY: [
+          { ma: "a", noiDung: "a) Ngô, sắn là một trong những sản phẩm của lâm nghiệp.", dapAnDung: false },
+          { ma: "b", noiDung: "b) Việc người dân phá rừng trồng ngô, sắn là một trong những nguyên nhân làm suy thoái tài nguyên rừng.", dapAnDung: true },
+          { ma: "c", noiDung: "c) Để ngăn chặn tình trạng người dân phá rừng trồng cây nông nghiệp, cần đẩy mạnh công tác tuyên truyền về vai trò của rừng và ý thức bảo vệ tài nguyên rừng cho người dân.", dapAnDung: true },
+          { ma: "d", noiDung: "d) Giao đất rừng cho người dân tự do trồng sắn ngô để có thêm thu nhập.", dapAnDung: false }
+        ],
+        giaiThich: "a) Sai: Ngô, sắn là cây trồng nông nghiệp.\nb) Đúng: Phá rừng làm nương rẫy gây suy thoái tài nguyên rừng.\nc) Đúng: Tuyên truyền nâng cao nhận thức giúp hạn chế phá rừng.\nd) Sai: Cần quản lý, sử dụng đất lâm nghiệp đúng quy định, kết hợp sinh kế bền vững."
+      },
+      {
+        loai: "tf",
+        phan: "PHẦN II. CÂU HỎI ĐÚNG - SAI",
+        cauHoi: "Câu 2. Tài nguyên rừng đóng vai trò vô cùng quan trọng nhưng trên thực tế, rừng đang ngày càng suy kiệt. Sau đây là một số biện pháp để bảo vệ và khai thác rừng. Theo em, mỗi biện pháp đó là đúng hay sai?",
+        cacY: [
+          { ma: "a", noiDung: "a) Để bảo vệ tài nguyên rừng cần áp dụng một số biện pháp: trồng cây, phòng chống cháy rừng, nâng cao ý thức bảo vệ rừng, ngăn chặn các hành vi làm suy thoái rừng, xây dựng và bảo vệ các khu bảo tồn thiên nhiên.", dapAnDung: true },
+          { ma: "b", noiDung: "b) Tuỳ theo độ dốc khác nhau mà áp dụng phương thức khai thác khác nhau như: ở những nơi có độ dốc cao, mưa nhiều thì không áp dụng phương thức khai thác trắng.", dapAnDung: true },
+          { ma: "c", noiDung: "e) Khai thác bằng phương pháp khai thác chọn với điều kiện duy trì được khả năng phòng hộ của rừng sau khai thác.", dapAnDung: true },
+          { ma: "d", noiDung: "d) Để giảm nhu cầu khai thác gỗ từ rừng, giúp bảo vệ tài nguyên rừng thì nên trồng rừng, trồng cây xanh ở khu vực đô thị và nông thôn.", dapAnDung: true }
+        ],
+        giaiThich: "Tất cả các nhận định theo đánh dấu trên phiếu đều Đúng: bảo vệ đa dạng sinh học, khai thác phù hợp độ dốc/khai thác chọn và phát triển cây xanh đô thị, nông thôn."
+      },
+      {
+        loai: "tf",
+        phan: "PHẦN II. CÂU HỎI ĐÚNG - SAI",
+        cauHoi: "Câu 3. Việt Nam có tiềm năng lớn để phát triển nuôi trồng thuỷ sản biển nhờ đường bờ biển dài và điều kiện tự nhiên thuận lợi. Tuy nhiên, mức độ phát triển hiện nay vẫn chưa tương xứng với tiềm năng... Các hoạt động nuôi trồng hiện nay chủ yếu diễn ra ở vùng ven bờ và theo quy mô nhỏ lẻ, trong khi mô hình nuôi quy mô lớn và nuôi xa bờ chưa được đầu tư đúng mức.",
+        cacY: [
+          { ma: "a", noiDung: "a) Ngành nuôi trồng thuỷ sản biển Việt Nam phát triển chủ yếu ở vùng ven bờ vì nuôi xa bờ hiện đã phát triển mạnh và ổn định.", dapAnDung: false },
+          { ma: "b", noiDung: "b) Ngành nuôi trồng thuỷ sản biển có thể phát triển bền vững hơn nếu mở rộng ra xa bờ và nâng cấp công nghệ nuôi.", dapAnDung: true },
+          { ma: "c", noiDung: "c) Hoạt động nuôi trồng thuỷ sản biển của Việt Nam chậm phát triển chủ yếu vì thiếu tiềm năng tự nhiên.", dapAnDung: false },
+          { ma: "d", noiDung: "d) Ngành nuôi trồng thuỷ sản biển Việt Nam hiện nay chủ yếu phát triển ở vùng ven bờ.", dapAnDung: true }
+        ],
+        giaiThich: "a) Sai: Nuôi xa bờ chưa được đầu tư đúng mức.\nb) Đúng: Mở rộng nuôi xa bờ và ứng dụng công nghệ giúp phát triển bền vững.\nc) Sai: Việt Nam có bờ biển dài, tiềm năng tự nhiên thuận lợi.\nd) Đúng: Hiện chủ yếu phát triển ở vùng ven bờ, quy mô nhỏ lẻ."
+      },
+      {
+        loai: "tf",
+        phan: "PHẦN II. CÂU HỎI ĐÚNG - SAI",
+        cauHoi: "Câu 4. Giáo viên giao nhiệm vụ cho học sinh làm bài tập nhóm về tìm hiểu \"Xu hướng phát triển thuỷ sản ở Việt Nam và trên thế giới\", một bạn học sinh nêu vấn đề cần trao đổi như sau:",
+        cacY: [
+          { ma: "a", noiDung: "a) Phát triển thuỷ sản bền vững gắn với bảo vệ nguồn lợi thuỷ sản là xu hướng phát triển của hầu hết các quốc gia trên thế giới.", dapAnDung: true },
+          { ma: "b", noiDung: "b) Phát triển thuỷ sản bền vững cần tăng tỉ lệ nuôi, giảm tỉ lệ khai thác.", dapAnDung: true },
+          { ma: "c", noiDung: "c) Nuôi trồng thuỷ sản bền vững bắt buộc phải tuân theo tiêu chuẩn VietGAP, GlobalGAP.", dapAnDung: false },
+          { ma: "d", noiDung: "d) Phát triển công nghệ nuôi thuỷ sản thông minh, nuôi thuỷ sản an toàn thực phẩm thân thiện với môi trường giúp nâng cao năng suất, chất lượng sản phẩm, đồng thời giảm thiểu tác động đến môi trường.", dapAnDung: true }
+        ],
+        giaiThich: "a) Đúng.\nb) Đúng.\nc) Sai theo phiếu (hướng tới các tiêu chuẩn thực hành nuôi tốt, không phải mọi mô hình đều bắt buộc tuyệt đối một chuẩn duy nhất).\nd) Đúng."
+      },
+      {
+        loai: "tf",
+        phan: "PHẦN II. CÂU HỎI ĐÚNG - SAI",
+        cauHoi: "Câu 5. Nước thải nuôi tôm là do nguồn tạp chất được tạo ra do dư thừa trong quá trình cho tôm ăn. Nguồn thải này chứa rất nhiều hàm lượng nitơ, photpho và một số chất dinh dưỡng khác. Ngoài ra, Cacbonic và chất hữu cơ trong nước thải còn làm giảm oxy và tăng hàm lượng COD, BOD, Sulfite hydrogen, Amoniac và Metan. Sự lắng bùn trong nguồn nước thải và bùn ở các khu vực lân cận cũng là một vấn đề gây ảnh hưởng.",
+        cacY: [
+          { ma: "a", noiDung: "a) Nguồn tạp chất được tạo ra do dư thừa trong quá trình cho tôm ăn, sự lắng bùn trong nguồn nước thải và bùn ở các khu vực lân cận đã gây ô nhiễm môi trường nước sau khi nuôi.", dapAnDung: true },
+          { ma: "b", noiDung: "b) Nguồn thải chứa Cacbonic và chất hữu cơ làm giảm oxy và tăng hàm lượng COD, BOD, Sulfite hydrogen, Amoniac và Metan.", dapAnDung: false },
+          { ma: "c", noiDung: "c) Để làm phân hủy các chất bẩn trong nước nên sử dụng một số hóa chất như chlorine, thuốc tím, iodine cho vào bể nuôi từ khi bắt đầu nuôi để có hiệu quả tốt nhất.", dapAnDung: false },
+          { ma: "d", noiDung: "d) Xử lý nước thải nuôi trồng thuỷ sản bằng phương pháp sinh học được xem là an toàn nhất, phương pháp này sử dụng các loài sinh vật, vi khuẩn có lợi để làm phân hủy các tạp chất, thức ăn dư thừa trong quá trình nuôi.", dapAnDung: true }
+        ],
+        giaiThich: "a) Đúng.\nb) Sai theo phiếu làm bài.\nc) Sai: Dùng hóa chất diệt khuẩn liên tục từ đầu trong bể nuôi không phải biện pháp phân hủy sinh học an toàn.\nd) Đúng: Xử lý sinh học dùng vi sinh vật có lợi phân hủy chất hữu cơ, an toàn."
+      },
+      {
+        loai: "tf",
+        phan: "PHẦN II. CÂU HỎI ĐÚNG - SAI",
+        cauHoi: "Câu 6. \"Quản lý môi trường nuôi thuỷ sản là một yếu tố thiết yếu để duy trì sức khỏe và năng suất của các loài thuỷ sản trong hệ thống nuôi trồng. Việc kiểm soát các yếu tố môi trường như nhiệt độ, độ pH, độ oxygen hòa tan và mức độ ô nhiễm nước không chỉ giúp các loài thuỷ sản phát triển tối ưu mà còn giảm thiểu nguy cơ mắc bệnh và cải thiện chất lượng sản phẩm...\"",
+        cacY: [
+          { ma: "a", noiDung: "a) Quản lý môi trường nuôi thuỷ sản ảnh hưởng đến sức khỏe và năng suất của các loài thuỷ sản.", dapAnDung: true },
+          { ma: "b", noiDung: "b) Việc theo dõi chất lượng nước không cần thiết nếu hệ thống lọc nước hoạt động tốt.", dapAnDung: false },
+          { ma: "c", noiDung: "c) Để duy trì môi trường nuôi trồng thuỷ sản sạch và ổn định cần sử dụng hệ thống lọc và xử lý nước phù hợp.", dapAnDung: true },
+          { ma: "d", noiDung: "d) Kiểm soát nhiệt độ, độ pH, nồng độ oxygen hòa tan và mức độ ô nhiễm nước giúp giảm thiểu nguy cơ mắc bệnh cho thuỷ sản.", dapAnDung: true }
+        ],
+        giaiThich: "a) Đúng.\nb) Sai: Luôn cần theo dõi định kỳ các chỉ tiêu môi trường nước.\nc) Đúng.\nd) Đúng."
+      },
+      {
+        loai: "tf",
+        phan: "PHẦN II. CÂU HỎI ĐÚNG - SAI",
+        cauHoi: "Câu 7. Khi thực hành tập quan sát màu nước của một số ao thuỷ sản, nhóm học sinh đưa ra một số nhận định sau:",
+        cacY: [
+          { ma: "a", noiDung: "a) Màu nước nuôi phù hợp nhất cho các loài thuỷ sản nước ngọt là màu xanh nhạt (xanh nõn chuối) do sự phát triển của tảo lục.", dapAnDung: true },
+          { ma: "b", noiDung: "b) Đối với các loài thuỷ sản nước lợ và nước mặn, màu nước nuôi thích hợp là vàng nâu (màu nước trà) và xanh rêu.", dapAnDung: true },
+          { ma: "c", noiDung: "c) Quan sát màu nước ao nuôi bằng mắt thường giúp đánh giá chính xác chất lượng nước, từ đó có biện pháp điều chỉnh kịp thời, tạo điều kiện tốt nhất cho tôm, cá sinh trưởng, phát triển.", dapAnDung: false },
+          { ma: "d", noiDung: "d) Các màu nước không phù hợp cho nuôi thuỷ sản như nước có màu xanh rêu, màu vàng cam, màu đỏ gạch.", dapAnDung: true }
+        ],
+        giaiThich: "a) Đúng.\nb) Đúng theo phiếu.\nc) Sai: Quan sát bằng mắt thường chỉ mang tính định tính, cần kết hợp đo các chỉ tiêu cụ thể để đánh giá chính xác.\nd) Đúng theo phiếu."
+      },
+      {
+        loai: "tf",
+        phan: "PHẦN II. CÂU HỎI ĐÚNG - SAI",
+        cauHoi: "Câu 8. Môi trường ao nuôi thuỷ sản là nơi lý tưởng cho sự phát triển của vi sinh vật nói chung và vi khuẩn nói riêng. Sự cung cấp thức ăn cho tôm cá tạo nên nguồn carbon dồi dào cho sự phát triển của các nhóm vi sinh vật trong ao trong suốt quá trình nuôi. Mỗi nhận định sau đây là đúng hay sai khi nói về vi sinh vật trong môi trường nuôi thuỷ sản?",
+        cacY: [
+          { ma: "a", noiDung: "a) Mật độ vi sinh vật trong nước thường tăng cao khi môi trường tích lũy nhiều chất hữu cơ, cần có biện pháp làm giảm số lượng vi sinh vật có hại, tăng số lượng vi sinh vật có lợi.", dapAnDung: true },
+          { ma: "b", noiDung: "b) Nên sử dụng chế phẩm vi sinh đồng thời với kháng sinh và hóa chất diệt khuẩn để tăng hiệu quả sử dụng vi sinh.", dapAnDung: false },
+          { ma: "c", noiDung: "c) Một số nhóm vi sinh vật có trong ao nuôi thuỷ sản như Bacillus, Lactobacillus, Nitrosomonas.... sinh ra các khí độc như NH3, H2S trong quá trình trao đổi chất.", dapAnDung: false },
+          { ma: "d", noiDung: "d) Cần định kì xử lý vi sinh để duy trì mật độ vi khuẩn thích hợp nhằm kiểm soát sinh học môi trường nước và đáy ao, ổn định các yếu tố môi trường ao nuôi.", dapAnDung: true }
+        ],
+        giaiThich: "a) Đúng.\nb) Sai: Kháng sinh và hóa chất diệt khuẩn có thể tiêu diệt vi sinh vật có lợi trong chế phẩm.\nc) Sai theo phiếu.\nd) Đúng."
+      }
+    ];
+
+    // =========================================================================
+    // 3. LOGIC XỬ LÝ XÁC THỰC, LÀM BÀI, PHẢN HỒI NGAY & GHI GOOGLE SHEET
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwWs0Qj-h2b6aNEhJTMVr82ReTO2aVfxXyXkwgqjh-T1b5PXbOm_29UZ52glgBuE4uOUg/exec";
+    let dongHienTaiTrenSheet = null;
+
+    let chiSoHienTai = 0;
+    let baiLamNguoiDung = [];
+    let thiSinhHienTai = { ten: "", lop: "" };
+
+    function taoMangBaiLamRong() {
+      return DANH_SACH_CAU_HOI.map((item) => {
+        if (item.loai === "mcq") return null;
+        return [null, null, null, null];
+      });
+    }
+
+    function daHoanThanhCau(index) {
+      const item = DANH_SACH_CAU_HOI[index];
+      const ans = baiLamNguoiDung[index];
+      if (item.loai === "mcq") return ans !== null;
+      return Array.isArray(ans) && ans.every((v) => v !== null);
+    }
+
+    function chuanHoaChuoi(str) {
+      return str.trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function batDauLamBai() {
+      const inputTen = document.getElementById("student-name").value;
+      const inputLop = document.getElementById("student-class").value;
+      const errorMsg = document.getElementById("error-msg");
+
+      const tenChuan = chuanHoaChuoi(inputTen);
+      const lopChuan = chuanHoaChuoi(inputLop);
+
+      if (!tenChuan || !lopChuan) {
+        errorMsg.textContent = "⚠️ Vui lòng nhập đầy đủ cả Họ và tên và Lớp!";
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      const hopLe = DANH_SACH_HOC_SINH.find(
+        (hs) => chuanHoaChuoi(hs.ten) === tenChuan && chuanHoaChuoi(hs.lop) === lopChuan
+      );
+
+      if (!hopLe) {
+        errorMsg.textContent = "❌ Sai họ tên hoặc sai lớp! Bạn không có trong danh sách lớp 12A6 được phép làm bài.";
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      errorMsg.style.display = "none";
+      thiSinhHienTai = { ten: hopLe.ten, lop: hopLe.lop };
+
+      document.getElementById("display-name").textContent = hopLe.ten;
+      document.getElementById("display-class").textContent = hopLe.lop;
+      document.getElementById("welcome-overlay").style.display = "none";
+      document.getElementById("student-bar").style.display = "flex";
+
+      dongHienTaiTrenSheet = null;
+      fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "access",
+          ten: hopLe.ten,
+          lop: hopLe.lop
+        })
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status === "ok" && data.row) {
+            dongHienTaiTrenSheet = data.row;
+          }
+        })
+        .catch((err) => console.error("Lỗi ghi truy cập:", err));
+
+      khoiTaoBaiThi();
+    }
+
+    document.getElementById("student-class").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") batDauLamBai();
+    });
+    document.getElementById("student-name").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") batDauLamBai();
+    });
+
+    function khoiTaoBaiThi() {
+      chiSoHienTai = 0;
+      baiLamNguoiDung = taoMangBaiLamRong();
+      document.getElementById("quiz-container").style.display = "block";
+      document.getElementById("result-container").style.display = "none";
+      hienThiCauHoi();
+    }
+
+    function hienThiCauHoi() {
+      const tongSoCau = DANH_SACH_CAU_HOI.length;
+      const cauHoiObj = DANH_SACH_CAU_HOI[chiSoHienTai];
+
+      document.getElementById("tienDo").textContent = `Câu ${chiSoHienTai + 1} / ${tongSoCau}`;
+      const soCauDaLam = DANH_SACH_CAU_HOI.filter((_, idx) => daHoanThanhCau(idx)).length;
+      document.getElementById("daChonBadge").textContent = `Đã hoàn thành: ${soCauDaLam} / ${tongSoCau}`;
+
+      document.getElementById("nhanPhanThi").textContent = cauHoiObj.phan;
+      document.getElementById("noiDungCauHoi").textContent = cauHoiObj.cauHoi;
+
+      const danhSachMcqEl = document.getElementById("danhSachDapAn");
+      const danhSachTfEl = document.getElementById("danhSachDungSai");
+      const explainEl = document.getElementById("giaiThichNgay");
+
+      if (cauHoiObj.loai === "mcq") {
+        danhSachMcqEl.style.display = "flex";
+        danhSachTfEl.style.display = "none";
+        danhSachMcqEl.innerHTML = "";
+
+        const luaChonHienTai = baiLamNguoiDung[chiSoHienTai];
+        const daChon = luaChonHienTai !== null;
+
+        cauHoiObj.luaChon.forEach((noiDungLuaChon, index) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+
+          if (daChon) {
+            if (index === cauHoiObj.dapAnDung) {
+              btn.classList.add("correct-choice");
+            } else if (index === luaChonHienTai) {
+              btn.classList.add("wrong-choice");
+            }
+          }
+
+          btn.textContent = noiDungLuaChon;
+          btn.onclick = () => chonDapAnMcq(index);
+          danhSachMcqEl.appendChild(btn);
+        });
+
+        if (daChon) {
+          const trangThai = luaChonHienTai === cauHoiObj.dapAnDung
+            ? `<strong style="color:#15803d;">✅ Chính xác!</strong>`
+            : `<strong style="color:#b91c1c;">❌ Chưa chính xác!</strong> Đáp án đúng là <strong>${cauHoiObj.luaChon[cauHoiObj.dapAnDung]}</strong>.`;
+          explainEl.innerHTML = `${trangThai}\n💡 Giải thích: ${cauHoiObj.giaiThich || ""}`;
+          explainEl.classList.add("show");
+        } else {
+          explainEl.innerHTML = "";
+          explainEl.classList.remove("show");
+        }
+      } else {
+        danhSachMcqEl.style.display = "none";
+        danhSachTfEl.style.display = "flex";
+        danhSachTfEl.innerHTML = "";
+
+        const mangChon = baiLamNguoiDung[chiSoHienTai];
+
+        cauHoiObj.cacY.forEach((yObj, yIndex) => {
+          const giaTriChon = mangChon[yIndex];
+          const daChonY = giaTriChon !== null;
+          const dungY = daChonY && giaTriChon === yObj.dapAnDung;
+
+          const row = document.createElement("div");
+          row.className = "tf-item";
+          if (daChonY) {
+            row.classList.add(dungY ? "item-correct" : "item-wrong");
+          }
+
+          const textDiv = document.createElement("div");
+          textDiv.className = "tf-text";
+          textDiv.innerHTML = `<div>${yObj.noiDung}</div>`;
+
+          if (daChonY) {
+            const dapAnChu = yObj.dapAnDung ? "Đúng" : "Sai";
+            const hintSpan = document.createElement("span");
+            hintSpan.className = "tf-key-hint " + (dungY ? "ok" : "bad");
+            hintSpan.textContent = dungY
+              ? `✅ Đúng (${dapAnChu})`
+              : `❌ Sai — Đáp án đúng: ${dapAnChu}`;
+            textDiv.appendChild(hintSpan);
+          }
+
+          const btnGroup = document.createElement("div");
+          btnGroup.className = "tf-btn-group";
+
+          const btnDung = document.createElement("button");
+          btnDung.type = "button";
+          btnDung.className = "tf-choice-btn";
+          if (giaTriChon === true) {
+            btnDung.classList.add(yObj.dapAnDung === true ? "picked-true" : "picked-false");
+          }
+          btnDung.textContent = "Đúng";
+          btnDung.onclick = () => chonDapAnTf(yIndex, true);
+
+          const btnSai = document.createElement("button");
+          btnSai.type = "button";
+          btnSai.className = "tf-choice-btn";
+          if (giaTriChon === false) {
+            btnSai.classList.add(yObj.dapAnDung === false ? "picked-true" : "picked-false");
+          }
+          btnSai.textContent = "Sai";
+          btnSai.onclick = () => chonDapAnTf(yIndex, false);
+
+          btnGroup.appendChild(btnDung);
+          btnGroup.appendChild(btnSai);
+          row.appendChild(textDiv);
+          row.appendChild(btnGroup);
+          danhSachTfEl.appendChild(row);
+        });
+
+        if (mangChon.every((v) => v !== null)) {
+          explainEl.innerHTML = `<strong>💡 Giải thích câu hỏi:</strong>\n${cauHoiObj.giaiThich || ""}`;
+          explainEl.classList.add("show");
+        } else {
+          explainEl.innerHTML = "";
+          explainEl.classList.remove("show");
+        }
+      }
+
+      document.getElementById("btnTruoc").disabled = chiSoHienTai === 0;
+      document.getElementById("btnSau").disabled = chiSoHienTai === tongSoCau - 1;
+
+      veBangDieuHuong();
+    }
+
+    function chonDapAnMcq(indexLuaChon) {
+      baiLamNguoiDung[chiSoHienTai] = indexLuaChon;
+      hienThiCauHoi();
+    }
+
+    function chonDapAnTf(yIndex, giaTriBool) {
+      baiLamNguoiDung[chiSoHienTai][yIndex] = giaTriBool;
+      hienThiCauHoi();
+    }
+
+    function cauTruoc() {
+      if (chiSoHienTai > 0) {
+        chiSoHienTai--;
+        hienThiCauHoi();
+      }
+    }
+
+    function cauSau() {
+      if (chiSoHienTai < DANH_SACH_CAU_HOI.length - 1) {
+        chiSoHienTai++;
+        hienThiCauHoi();
+      }
+    }
+
+    function veBangDieuHuong() {
+      const grid = document.getElementById("bangDieuHuong");
+      grid.innerHTML = "";
+      DANH_SACH_CAU_HOI.forEach((item, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "q-dot";
+        if (item.loai === "tf") dot.classList.add("tf-dot");
+        if (daHoanThanhCau(idx)) dot.classList.add("answered");
+        if (idx === chiSoHienTai) dot.classList.add("current");
+
+        dot.textContent = item.loai === "mcq" ? `${idx + 1}` : `ĐS${idx - 35}`;
+        dot.onclick = () => {
+          chiSoHienTai = idx;
+          hienThiCauHoi();
+        };
+        grid.appendChild(dot);
+      });
+    }
+
+    function nopBai() {
+      const tongSoCau = DANH_SACH_CAU_HOI.length;
+      const soCauChuaLam = DANH_SACH_CAU_HOI.filter((_, idx) => !daHoanThanhCau(idx)).length;
+
+      if (soCauChuaLam > 0) {
+        const xacNhan = confirm(
+          `Bạn vẫn còn ${soCauChuaLam} câu chưa hoàn thành đủ đáp án. Bạn có chắc chắn muốn nộp bài ngay không?`
+        );
+        if (!xacNhan) return;
+      }
+
+      let soCauDung = 0;
+      const danhSachCauSai = [];
+
+      DANH_SACH_CAU_HOI.forEach((item, index) => {
+        if (item.loai === "mcq") {
+          const chon = baiLamNguoiDung[index];
+          if (chon === item.dapAnDung) {
+            soCauDung++;
+          } else {
+            danhSachCauSai.push({
+              nhanCau: `Phần I - Câu ${index + 1}`,
+              cauHoi: item.cauHoi,
+              dapAnChon: chon !== null ? item.luaChon[chon] : "Chưa chọn đáp án",
+              dapAnDung: item.luaChon[item.dapAnDung],
+              giaiThich: item.giaiThich || ""
+            });
+          }
+        } else {
+          const mangChon = baiLamNguoiDung[index];
+          const dungHet4Y = item.cacY.every((yObj, yIdx) => mangChon[yIdx] === yObj.dapAnDung);
+          if (dungHet4Y) {
+            soCauDung++;
+          } else {
+            const dongChon = item.cacY
+              .map((yObj, yIdx) => {
+                const val = mangChon[yIdx];
+                const txt = val === null ? "Chưa chọn" : val ? "Đúng" : "Sai";
+                return `${yObj.ma}) ${txt}`;
+              })
+              .join("  |  ");
+
+            const dongDung = item.cacY
+              .map((yObj) => `${yObj.ma}) ${yObj.dapAnDung ? "Đúng" : "Sai"}`)
+              .join("  |  ");
+
+            danhSachCauSai.push({
+              nhanCau: `Phần II (Đúng/Sai) - Câu ${index - 35}`,
+              cauHoi: item.cauHoi,
+              dapAnChon: dongChon,
+              dapAnDung: dongDung,
+              giaiThich: item.giaiThich || ""
+            });
+          }
+        }
+      });
+
+      const diemSo = ((soCauDung / tongSoCau) * 10).toFixed(2);
+      const soCauSai = tongSoCau - soCauDung;
+
+      if (dongHienTaiTrenSheet) {
+        fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "submit",
+            row: dongHienTaiTrenSheet,
+            diem: Number(diemSo)
+          })
+        }).catch((err) => console.error("Lỗi ghi điểm:", err));
+      }
+
+      document.getElementById("quiz-container").style.display = "none";
+      document.getElementById("result-container").style.display = "block";
+
+      document.getElementById("result-student-info").innerHTML =
+        `Thí sinh: <strong>${thiSinhHienTai.ten}</strong> — Lớp: <strong>${thiSinhHienTai.lop}</strong>`;
+      document.getElementById("final-score-text").textContent = `${diemSo} / 10 điểm`;
+      document.getElementById("stat-correct-text").textContent = `✅ Số câu đúng: ${soCauDung}/${tongSoCau}`;
+      document.getElementById("stat-wrong-text").textContent = `❌ Số câu sai / chưa hoàn thành: ${soCauSai}`;
+
+      const wishEl = document.getElementById("result-wish-text");
+      if (diemSo >= 8) {
+        wishEl.textContent = `🎉 Xuất sắc ${thiSinhHienTai.ten} ơi! Phong độ này chắc chắn sẽ giúp bạn chinh phục điểm cao trong bài kiểm tra thật!`;
+      } else if (diemSo >= 5) {
+        wishEl.textContent = `💪 Làm tốt lắm ${thiSinhHienTai.ten}! Hãy xem kỹ các câu sai bên dưới để rút kinh nghiệm và bứt phá điểm số nhé!`;
+      } else {
+        wishEl.textContent = `🌱 Cố lên ${thiSinhHienTai.ten} nhé! Ôn lại kỹ phần đáp án sai bên dưới rồi làm lại một lượt nữa để nắm chắc kiến thức trước giờ kiểm tra!`;
+      }
+
+      const wrongSection = document.getElementById("wrong-answers-section");
+      const wrongList = document.getElementById("wrong-answers-list");
+      wrongList.innerHTML = "";
+
+      if (danhSachCauSai.length === 0) {
+        wrongSection.innerHTML =
+          `<p style="text-align:center; color:#16a34a; font-weight:600; font-size:16px;">🏆 Tuyệt vời! Bạn đã làm đúng 100% tất cả các câu hỏi!</p>`;
+      } else {
+        danhSachCauSai.forEach((sai) => {
+          const card = document.createElement("div");
+          card.className = "wrong-item";
+          card.innerHTML = `
+            <div class="wrong-q">[${sai.nhanCau}] ${sai.cauHoi}</div>
+            <div class="ans-row ans-user-wrong">❌ Bạn chọn: ${sai.dapAnChon}</div>
+            <div class="ans-row ans-right">✅ Đáp án đúng: ${sai.dapAnDung}</div>
+            ${sai.giaiThich ? `<div class="ans-explain">💡 Giải thích:\n${sai.giaiThich}</div>` : ""}
+          `;
+          wrongList.appendChild(card);
+        });
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function lamLai() {
+      khoiTaoBaiThi();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
